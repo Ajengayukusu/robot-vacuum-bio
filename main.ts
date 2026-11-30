@@ -2,6 +2,13 @@
 // "Funniest Robot Vacuum Dating Bio" (u-kiencx-funniest-robot-vacuum-dating-bio-bf17872b).
 // Writes a single-line dating bio to <MAKEFUN_OUTPUT_DIR>/entry.txt
 // (defaults to /output/entry.txt). Node 22, no dependencies, no network.
+//
+// Output contract (grader environment): /output is a separately mounted
+// volume and the program runs unprivileged, so it must never remove or
+// rename the output directory itself — it only creates the directory when
+// missing (mkdirSync with recursive: true is a no-op when it already
+// exists) and writes the entry file inside it. The entry is validated
+// first so a bad line fails fast instead of leaving a stale file behind.
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -33,12 +40,16 @@ function validate(line: string): void {
   }
 }
 
+function writeEntry(outDir: string, line: string): void {
+  mkdirSync(outDir, { recursive: true });
+  const outFile = join(outDir, "entry.txt");
+  writeFileSync(outFile, line, "utf8");
+}
+
 function main(): void {
   validate(ENTRY);
   const outDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
-  mkdirSync(outDir, { recursive: true });
-  const outFile = join(outDir, "entry.txt");
-  writeFileSync(outFile, ENTRY, "utf8");
+  writeEntry(outDir, ENTRY);
 }
 
 main();
